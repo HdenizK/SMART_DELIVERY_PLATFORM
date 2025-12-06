@@ -1,6 +1,13 @@
 package com.smartdelivery.order_service.service;
 
-import org.springframework.stereotype.Service;
+import com.smartdelivery.order_service.model.Order;
 
-public class OrderService {
+import java.util.List;
+
+public interface OrderService {
+    Order createOrder(Order order);
+    Order getOrderById(Long id);
+    List<Order> getAllOrders();
+    Order updateOrder(Long id, Order updatedOrder);
+    void deleteOrder(Long id);
 }
