@@ -6,17 +6,15 @@ import com.smartdelivery.order_service.model.dto.CreateOrderRequest;
 import com.smartdelivery.order_service.model.dto.OrderResponse;
 import com.smartdelivery.order_service.model.dto.UpdateOrderRequest;
 import com.smartdelivery.order_service.repository.OrderRepository;
-import org.antlr.v4.runtime.misc.ObjectEqualityComparator;
 import org.springframework.kafka.core.KafkaTemplate;
 
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -62,9 +60,14 @@ public class OrderServiceImpl implements OrderService{
     }
 
     @Override
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
+    public List<OrderResponse> getAllOrders() {
+        List<OrderResponse> responses = new ArrayList<>();
+        for (Order order : orderRepository.findAll()) {
+            responses.add(mapToResponse(order));
+        }
+        return responses;
     }
+
 
     @Override
     public OrderResponse updateOrder(Long id, UpdateOrderRequest dto) {
