@@ -1,7 +1,12 @@
 package com.smartdelivery.order_service.service;
 
 import com.smartdelivery.order_service.model.Order;
+import com.smartdelivery.order_service.model.OrderStatus;
+import com.smartdelivery.order_service.model.dto.CreateOrderRequest;
+import com.smartdelivery.order_service.model.dto.OrderResponse;
+import com.smartdelivery.order_service.model.dto.UpdateOrderRequest;
 import com.smartdelivery.order_service.repository.OrderRepository;
+import org.antlr.v4.runtime.misc.ObjectEqualityComparator;
 import org.springframework.kafka.core.KafkaTemplate;
 
 
@@ -9,10 +14,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+
 public class OrderServiceImpl implements OrderService{
 
     private final OrderRepository orderRepository;
@@ -20,28 +28,70 @@ public class OrderServiceImpl implements OrderService{
 
     private final String ORDER_TOPIC = "order-created";
 
-    @Override
-    public Order createOrder(Order order) {
-        return null;
+    private OrderResponse mapToResponse(Order order) {
+        return OrderResponse.builder()
+                .id(order.getId())
+                .customerId(order.getCustomerId())
+                .pickupAddress(order.getPickupAddress())
+                .deliveryAddress(order.getDeliveryAddress())
+                .status(order.getStatus().name())
+                .createdAt(String.valueOf(order.getCreatedAt()))
+                .build();
     }
 
     @Override
-    public Order getOrderById(Long id) {
-        return null;
+    public OrderResponse createOrder(CreateOrderRequest dto) {
+        Order order = Order.builder()
+                .customerId(dto.getCustomerId())
+                .pickupAddress(dto.getPickupAddress())
+                .deliveryAddress(dto.getDeliveryAddress())
+                .status(OrderStatus.CREATED)
+                .createdAt(Instant.now())
+                .build();
+
+        Order savedToRepo = orderRepository.save(order);
+        kafkaTemplate.send(ORDER_TOPIC, String.valueOf(order.getId()),order);
+        return mapToResponse(savedToRepo);
+    }
+
+    @Override
+    public OrderResponse getOrderById(Long id) {
+        Order existing = orderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        return  mapToResponse(existing);
     }
 
     @Override
     public List<Order> getAllOrders() {
-        return List.of();
+        return orderRepository.findAll();
     }
 
     @Override
-    public Order updateOrder(Long id, Order updatedOrder) {
-        return null;
+    public OrderResponse updateOrder(Long id, UpdateOrderRequest dto) {
+        Order existing = orderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if(dto.getPickupAddress() != null)
+            existing.setPickupAddress(dto.getPickupAddress());
+
+        if(dto.getDeliveryAddress() != null)
+            existing.setDeliveryAddress(dto.getDeliveryAddress());
+
+        if(dto.getStatus() != null)
+            existing.setStatus(dto.getStatus());
+
+        existing.setUpdatedAt(Instant.now());
+
+        Order saved = orderRepository.save(existing);
+
+        return mapToResponse(saved);
     }
+
 
     @Override
     public void deleteOrder(Long id) {
-
+        Order existing = orderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        orderRepository.delete(existing);
     }
 }
