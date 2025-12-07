@@ -1,8 +1,8 @@
-package src.main.java.com.smartdelivery.delivery_service.model.dto.events;
+package com.smartdelivery.delivery_service.model.dto.events;
 
 import lombok.Builder;
 import lombok.Data;
-import src.main.java.com.smartdelivery.delivery_service.model.DeliveryStatus;
+import com.smartdelivery.delivery_service.model.DeliveryStatus;
 
 import java.time.Instant;
 

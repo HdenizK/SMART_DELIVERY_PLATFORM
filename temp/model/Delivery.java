@@ -1,4 +1,4 @@
-package src.main.java.com.smartdelivery.delivery_service.model;
+package com.smartdelivery.delivery_service.model;
 
 import jakarta.persistence.*;
 import lombok.*;

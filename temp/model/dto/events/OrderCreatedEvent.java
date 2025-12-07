@@ -1,4 +1,4 @@
-package src.main.java.com.smartdelivery.delivery_service.model.dto.events;
+package com.smartdelivery.delivery_service.model.dto.events;
 
 import lombok.Data;
 
